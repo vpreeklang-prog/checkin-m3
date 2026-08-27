@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>เช็คชื่อหน้าเสาธง ม.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-navy:#16253D;
+    --sky-navy-deep:#0D1A2B;
+    --dawn-orange:#FF8A4C;
+    --dawn-gold:#FFC168;
+    --cream:#FFF7EC;
+    --cream-dim:#F4EDDF;
+    --flag-red:#D93B3B;
+    --leaf-green:#2E9E6D;
+    --ink:#1F2933;
+    --slate:#64748B;
+    --line:#E7DFCB;
+    --radius:16px;
+    --shadow: 0 10px 30px -12px rgba(22,37,61,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Sarabun',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,.display{font-family:'Kanit',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  #app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;padding-bottom:32px;}
+  button{font-family:inherit;cursor:pointer;}
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+    outline:3px solid var(--dawn-orange); outline-offset:2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- Hero / flag signature ---------- */
+  .hero{
+    position:relative;
+    background:linear-gradient(180deg,var(--sky-navy-deep) 0%, var(--sky-navy) 55%, var(--dawn-orange) 100%);
+    padding:22px 22px 34px;
+    color:var(--cream);
+    overflow:hidden;
+  }
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+  .school-name{font-size:13px;opacity:0.85;letter-spacing:0.02em;}
+  .hero h1{font-size:22px;margin:2px 0 0;font-weight:700;}
+  .hero .sub{font-size:13px;opacity:0.85;margin-top:4px;}
+  .flagpole-wrap{
+    position:absolute; right:20px; top:14px; width:54px; height:112px;
+  }
+  .pole{position:absolute;left:26px;top:6px;bottom:0;width:3px;background:rgba(255,247,236,0.55);border-radius:2px;}
+  .flag{
+    position:absolute;left:29px;width:26px;height:17px;
+    background:var(--flag-red);
+    border-radius:0 3px 3px 0;
+    transition:top 900ms cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 2px 6px rgba(0,0,0,0.25);
+  }
+  .flag::after{content:"";position:absolute;inset:3px 0 3px auto;width:8px;background:var(--cream);opacity:0.9;}
+  .progress-label{
+    position:absolute; right:20px; top:120px; font-size:11px; text-align:right;
+    font-family:'JetBrains Mono',monospace; opacity:0.9;
+  }
+
+  /* ---------- Generic layout ---------- */
+  .content{padding:18px 18px 8px;}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .muted{color:var(--slate);font-size:13px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;
+    color:var(--dawn-orange);text-transform:uppercase;font-weight:700;margin-bottom:6px;display:block;
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:14px 16px;border-radius:12px;border:none;
+    font-size:15px;font-weight:600;font-family:'Kanit',sans-serif;
+    transition:transform 120ms ease, filter 120ms ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--sky-navy);color:#fff;}
+  .btn-primary:hover{filter:brightness(1.12);}
+  .btn-accent{background:var(--dawn-orange);color:#fff;}
+  .btn-accent:hover{filter:brightness(1.08);}
+  .btn-ghost{background:var(--cream-dim);color:var(--ink);border:1px solid var(--line);}
+  .btn-danger{background:#fff;color:var(--flag-red);border:1px solid #F1C6C6;}
+  .btn-sm{padding:9px 12px;font-size:13px;width:auto;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .stack{display:flex;flex-direction:column;gap:10px;}
+  .row{display:flex;gap:10px;}
+  .row > *{flex:1;}
+  .top-nav{display:flex;align-items:center;gap:10px;padding:14px 18px 0;}
+  .back-btn{
+    width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink);
+  }
+  .top-nav .title{font-family:'Kanit',sans-serif;font-weight:600;font-size:16px;}
+
+  input[type=text], input[type=number], input[type=time], textarea, select{
+    width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    font-family:'Sarabun',sans-serif;font-size:15px;background:#fff;color:var(--ink);
+  }
+  label.field-label{font-size:12px;color:var(--slate);font-weight:600;margin-bottom:5px;display:block;}
+
+  /* ---------- List items (student picker / roster) ---------- */
+  .student-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:12px;background:#fff;margin-bottom:8px;
+  }
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--sky-navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Kanit',sans-serif;
+    flex-shrink:0;font-size:14px;
+  }
+  .student-item .name{font-weight:600;font-size:14.5px;}
+  .student-item .meta{font-size:12px;color:var(--slate);}
+  .tag{
+    font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;font-family:'Kanit',sans-serif;
+  }
+  .tag-done{background:#E4F5EC;color:var(--leaf-green);}
+  .tag-late{background:#FFF1DB;color:#C2711A;}
+  .tag-absent{background:#FBEAEA;color:var(--flag-red);}
+  .search-box{position:relative;margin-bottom:12px;}
+
+  /* ---------- PIN pad ---------- */
+  .pin-dots{display:flex;justify-content:center;gap:14px;margin:18px 0;}
+  .pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--sky-navy);}
+  .pin-dot.filled{background:var(--sky-navy);}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto;}
+  .pin-key{
+    aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:#fff;
+    font-family:'Kanit',sans-serif;font-size:22px;font-weight:600;color:var(--ink);
+  }
+  .pin-key:active{background:var(--cream-dim);}
+  .pin-key.wide{font-size:14px;color:var(--slate);}
+
+  /* ---------- Camera ---------- */
+  .camera-frame{
+    position:relative;border-radius:var(--radius);overflow:hidden;background:#000;
+    aspect-ratio:4/3;margin-bottom:12px;
+  }
+  .camera-frame video, .camera-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+  .camera-hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:12px;opacity:0.8;}
+  .shutter-wrap{display:flex;justify-content:center;margin:6px 0 16px;}
+  .shutter{
+    width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid var(--sky-navy);
+  }
+  .shutter:active{background:var(--cream-dim);}
+
+  /* ---------- Success ---------- */
+  .success-icon{
+    width:64px;height:64px;border-radius:50%;background:var(--leaf-green);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:30px;margin:6px auto 12px;
+  }
+  .center-text{text-align:center;}
+  .time-big{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;color:var(--sky-navy);}
+
+  /* ---------- Stat bars ---------- */
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px;}
+  .stat-box{background:var(--cream-dim);border-radius:12px;padding:12px 8px;text-align:center;}
+  .stat-box .num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--sky-navy);}
+  .stat-box .lbl{font-size:11px;color:var(--slate);margin-top:2px;}
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .bar-row .bar-label{width:64px;font-size:12px;color:var(--slate);font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+  .bar-track{flex:1;height:10px;background:var(--cream-dim);border-radius:6px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--dawn-orange);border-radius:6px;transition:width 500ms ease;}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:6px;background:var(--cream-dim);padding:4px;border-radius:12px;margin-bottom:14px;}
+  .tab{flex:1;padding:9px 6px;border:none;background:transparent;border-radius:9px;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--slate);}
+  .tab.active{background:#fff;color:var(--sky-navy);box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;
+    box-shadow:var(--shadow);z-index:50;max-width:90%;text-align:center;
+  }
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(13,26,43,0.6);display:flex;align-items:center;justify-content:center;
+    padding:20px;z-index:60;
+  }
+  .modal-box{background:#fff;border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;}
+  .modal-box img{width:100%;border-radius:10px;}
+
+  .empty-state{text-align:center;padding:30px 10px;color:var(--slate);}
+  .divider{height:1px;background:var(--line);margin:14px 0;}
+  .loading-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dawn-orange);margin-right:6px;animation:pulse 1s infinite ease-in-out;}
+  @keyframes pulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+  a.link-btn{color:var(--sky-navy);font-size:13px;font-weight:600;text-decoration:underline;background:none;border:none;padding:0;}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty-state"><span class="loading-dot"></span>กำลังโหลด...</div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== Storage helpers ===================== */
+  async function getVal(key, shared){
+    try{
+      const r = await window.storage.get(key, shared);
+      return r ? r.value : null;
+    }catch(e){ return null; }
+  }
+  async function setVal(key, value, shared){
+    try{ return await window.storage.set(key, value, shared); }
+    catch(e){ console.error('storage set failed', key, e); return null; }
+  }
+  async function getJSON(key, shared, fallback){
+    const v = await getVal(key, shared);
+    if(v === null || v === undefined) return fallback;
+    try{ return JSON.parse(v); }catch(e){ return fallback; }
+  }
+  async function setJSON(key, obj, shared){
+    return await setVal(key, JSON.stringify(obj), shared);
+  }
+  async function listKeys(prefix, shared){
+    try{
+      const r = await window.storage.list(prefix, shared);
+      return r && r.keys ? r.keys : [];
+    }catch(e){ return []; }
+  }
+
+  /* ===================== Date / time helpers ===================== */
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function dateKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function timeKey(d){ return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const THAI_DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  function thaiDateLong(d){
+    return 'วัน'+THAI_DAYS[d.getDay()]+'ที่ '+d.getDate()+' '+THAI_MONTHS[d.getMonth()]+' พ.ศ. '+(d.getFullYear()+543);
+  }
+  function startOfWeek(d){
+    const x = new Date(d); const day = (x.getDay()+6)%7; // Monday=0
+    x.setDate(x.getDate()-day); x.setHours(0,0,0,0); return x;
+  }
+  function inSameWeek(dStr, ref){
+    const d = new Date(dStr+'T00:00:00');
+    const s = startOfWeek(ref); const e = new Date(s); e.setDate(e.getDate()+6); e.setHours(23,59,59,999);
+    return d>=s && d<=e;
+  }
+  function monthKey(dStr){ return dStr.slice(0,7); }
+  function yearKey(dStr){ return dStr.slice(0,4); }
+
+  /* ===================== State ===================== */
+  const today = new Date();
+  const todayStr = dateKey(today);
+  let state = {
+    view: 'landing',
+    roster: [],
+    settings: { cutoffTime:'07:30', schoolName:'โรงเรียนของฉัน' },
+    selectedStudent: null,
+    pinBuffer: '',
+    pinMode: null, // 'setup' | 'verify' | 'admin-setup' | 'admin-verify'
+    capturedPhoto: null,
+    stream: null,
+    adminTab: 'today',
+    adminDate: todayStr,
+    statsStudentId: null,
+    attendanceCache: null, // {dateStr: {studentId:{time,late}}}
+    dayRecordCache: {}, // per-date cache
+    toastMsg: null,
+    search: ''
+  };
+
+  const app = document.getElementById('app');
+
+  function toast(msg){
+    state.toastMsg = msg;
+    renderToastOnly();
+    setTimeout(()=>{ state.toastMsg=null; const t=document.getElementById('toast'); if(t) t.remove(); }, 2200);
+  }
+  function renderToastOnly(){
+    let t = document.getElementById('toast');
+    if(!t){
+      t = document.createElement('div'); t.id='toast'; t.className='toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = state.toastMsg;
+  }
+
+  /* ===================== Data loaders ===================== */
+  async function loadRoster(){
+    state.roster = await getJSON('roster', true, []);
+  }
+  async function saveRoster(){
+    await setJSON('roster', state.roster, true);
+  }
+  async function loadSettings(){
+    state.settings = await getJSON('settings', true, state.settings);
+  }
+  async function saveSettings(){
+    await setJSON('settings', state.settings, true);
+  }
+  async function getDayRecord(dStr){
+    if(state.dayRecordCache[dStr]) return state.dayRecordCache[dStr];
+    const rec = await getJSON('attendance:'+dStr, true, {});
+    state.dayRecordCache[dStr] = rec;
+    return rec;
+  }
+  async function saveDayRecord(dStr, rec){
+    state.dayRecordCache[dStr] = rec;
+    await setJSON('attendance:'+dStr, rec, true);
+  }
+  async function getPin(studentId){
+    return await getVal('pin:'+studentId, true);
+  }
+  async function setPin(studentId, pin){
+    await setVal('pin:'+studentId, pin, true);
+  }
+  async function getAdminPin(){
+    return await getVal('admin-pin', true);
+  }
+  async function setAdminPin(pin){
+    await setVal('admin-pin', pin, true);
+  }
+  async function loadAllAttendance(force){
+    if(state.attendanceCache && !force) return state.attendanceCache;
+    const keys = await listKeys('attendance:', true);
+    const out = {};
+    for(const k of keys){
+      const dStr = k.replace('attendance:','');
+      const rec = await getJSON(k, true, null);
+      if(rec) out[dStr] = rec;
+      state.dayRecordCache[dStr] = rec;
+    }
+    state.attendanceCache = out;
+    return out;
+  }
+
+  function isLate(tStr){
+    const cutoff = state.settings.cutoffTime || '07:30';
+    return tStr > cutoff;
+  }
+  function initials(name){
+    const parts = name.trim().split(/\s+/);
+    return (parts[0] ? parts[0][0] : '?').toUpperCase();
+  }
+  function studentById(id){
+    return state.roster.find(s=>s.id===id);
+  }
+
+  /* ===================== Rendering shell ===================== */
+  function setView(v){ state.view = v; render(); window.scrollTo(0,0); }
+
+  function topNav(title, backView){
+    return `<div class="top-nav">
+      ${backView ? `<button class="back-btn" data-nav="${backView}" aria-label="ย้อนกลับ">←</button>` : ''}
+      <div class="title">${title}</div>
+    </div>`;
+  }
+
+  function heroBlock(subtitle){
+    // percentage of roster checked in today
+    return `<div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="school-name">${escapeHtml(state.settings.schoolName)}</div>
+          <h1>เช็คชื่อหน้าเสาธง</h1>
+          <div class="sub">${subtitle || thaiDateLong(today)}</div>
+        </div>
+      </div>
+      <div class="flagpole-wrap" id="flagpoleWrap">
+        <div class="pole"></div>
+        <div class="flag" id="flagEl" style="top:100px;"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">–/– คน</div>
+    </div>`;
+  }
+
+  async function updateFlagProgress(){
+    const rec = await getDayRecord(todayStr);
+    const total = state.roster.length;
+    const checked = Object.keys(rec).length;
+    const pct = total>0 ? checked/total : 0;
+    const flagEl = document.getElementById('flagEl');
+    const label = document.getElementById('progressLabel');
+    if(flagEl){
+      const topPx = 6 + (1-pct)*80; // pole visible height ~86px usable
+      flagEl.style.top = topPx+'px';
+    }
+    if(label){ label.textContent = checked+'/'+total+' คน'; }
+  }
+
+  function escapeHtml(s){
+    return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  /* ===================== Views ===================== */
+
+  function viewLanding(){
+    app.innerHTML = `
+      ${heroBlock()}
+      <div class="content">
+        <div class="card">
+          <span class="eyebrow">เริ่มต้นใช้งาน</span>
+          <div class="stack">
+            <button class="btn btn-primary" data-nav="student-select">🧑‍🎓 ฉันเป็นนักเรียน</button>
+            <button class="btn btn-ghost" data-nav="admin-gate">🧑‍🏫 ครู / ผู้ดูแลระบบ</button>
+          </div>
+        </div>
+        <p class="muted center-text">เข้าแถวเคารพธงชาติทุกเช้า • ถ่ายภาพยืนยันตัวตน • บันทึกเวลาอัตโนมัติ</p>
+      </div>
+    `;
+    updateFlagProgress();
+  }
+
+  function studentListHtml(list){
+    if(list.length===0){
+      return `<div class="empty-state">ยังไม่มีรายชื่อนักเรียนในระบบ<br>กรุณาให้ครูเพิ่มรายชื่อก่อนใช้งาน</div>`;
+    }
+    return list.map(s=>`
+      <div class="student-item" data-pick="${s.id}" role="button" tabindex="0" style="cursor:pointer;">
+        <div class="avatar">${initials(s.name)}</div>
+        <div style="flex:1;">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">เลขที่ ${escapeHtml(s.number||'-')} ${s.room? '· ห้อง '+escapeHtml(s.room):''}</div>
+        </div>
+        <div class="muted">›</div>
+      </div>
+    `).join('');
+  }
+
+  function viewStudentSelect(){
+    const q = state.search.trim().toLowerCase();
+    const filtered = state.roster.filter(s => !q || s.name.toLowerCase().includes(q) || (s.number||'').includes(q));
+    app.innerHTML = `
+      ${topNav('เลือกชื่อของฉัน','landing')}
+      <div class="content">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="ค้นหาชื่อ หรือ เลขที่..." value="${escapeHtml(state.search)}" />
+        </div>
+        <div id="studentList">${studentListHtml(filtered)}</div>
+      </div>
+    `;
+    const input = document.getElementById('searchInput');
+    input.addEventListener('input', (e)=>{
+      state.search = e.target.value;
+      const qq = state.search.trim().toLowerCase();
+      const f2 = state.roster.filter(s => !qq || s.name.toLowerCase().includes(qq) || (s.number||'').includes(qq));
+      document.getElementById('studentList').innerHTML = studentListHtml(f2);
+    });
+  }
+
+  async function pickStudent(id){
+    const s = studentById(id);
+    if(!s) return;
+    state.selectedStudent = s;
+    // check if already checked in today
+    const rec = await getDayRecord(todayStr);
+    if(rec[id]){
+      setView('already-checked');
+      return;
+    }
+    const pin = await getPin(id);
+    state.pinBuffer='';
+    if(!pin){
+      state.pinMode='setup';
+      setView('pin-setup');
+    } else {
+      state.pinMode='verify';
+      setView('pin-verify');
+    }
+  }
+
+  function pinDotsHtml(len, filled){
+    let out = '<div class="pin-dots">';
+    for(let i=0;i<len;i++){ out += `<div class="pin-dot ${i<filled?'filled':''}"></div>`; }
+    out += '</div>';
+    return out;
+  }
+
+  function pinPadHtml(){
+    const keys = ['1','2','3','4','5','6','7','8','9','','0','back'];
+    return `<div class="pin-pad">${keys.map(k=>{
+      if(k===''){ return '<div></div>'; }
+      if(k==='back'){ return `<button class="pin-key wide" data-pinkey="back">ลบ</button>`; }
+      return `<button class="pin-key" data-pinkey="${k}">${k}</button>`;
+    }).join('')}</div>`;
+  }
+
+  function viewPinSetup(){
+    const s = state.selectedStudent;
+    app.innerHTML = `
+      ${topNav('ตั้งรหัส 4 หลัก','student-select')}
+      <div class="content">
+        <div class="card center-text">
+          <div class="avatar" style="margin:0 auto 10px;">${initials(s.name)}</div>
+          <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+          <p class="muted">ครั้งแรกที่ใช้งาน กรุณาตั้งรหัสผ่าน 4 หลัก<br>เพื่อใช้ลงชื่อเข้าแถวในครั้งถัดไป</p>
+          ${pinDotsHtml(4, state.pinBuffer.length)}
+          ${pinPadHtml()}
+        </div>
+      </div>
+    `;
+  }
+
+  function viewPinVerify(){
+    const s = state.selectedStudent;
+    app.innerHTML = `
+      ${topNav('กรอกรหัสผ่าน','student-select')}
+      <div class="content">
+        <div class="card center-text">
+          <div class="avatar" style="margin:0 auto 10px;">${initials(s.name)}</div>
+          <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+          <p class="muted">กรอกรหัส 4 หลักของคุณเพื่อลงชื่อเข้าแถว</p>
+          ${pinDotsHtml(4, state.pinBuffer.length)}
+          ${pinPadHtml()}
+          <button class="link-btn" style="margin-top:12px;" data-action="forgot-pin">ลืมรหัสผ่าน?</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function handlePinKey(key){
+    if(key==='back'){ state.pinBuffer = state.pinBuffer.slice(0,-1); }
+    else if(state.pinBuffer.length<4){ state.pinBuffer += key; }
+    else { return; }
+
+    // re-render just the dots + pad area by re-rendering whole view (cheap enough)
+    if(state.view==='pin-setup') viewPinSetup();
+    else if(state.view==='pin-verify') viewPinVerify();
+    else if(state.view==='admin-pin-setup') viewAdminPinSetup();
+    else if(state.view==='admin-pin-verify') viewAdminPinVerify();
+
+    if(state.pinBuffer.length===4){
+      const buf = state.pinBuffer;
+      if(state.pinMode==='setup'){
+        await setPin(state.selectedStudent.id, buf);
+        toast('ตั้งรหัสผ่านสำเร็จ');
+        state.pinBuffer='';
+        setView('camera');
+      } else if(state.pinMode==='verify'){
+        const real = await getPin(state.selectedStudent.id);
+        if(real===buf){
+          state.pinBuffer='';
+          setView('camera');
+        } else {
+          toast('รหัสผ่านไม่ถูกต้อง');
+          state.pinBuffer='';
+          if(state.view==='pin-verify') viewPinVerify();
+        }
+      } else if(state.pinMode==='admin-setup'){
+        await setAdminPin(buf);
+        toast('ตั้งรหัสผู้ดูแลสำเร็จ');
+        state.pinBuffer='';
+        setView('admin');
+      } else if(state.pinMode==='admin-verify'){
+        const real = await getAdminPin();
+        if(real===buf){
+          state.pinBuffer='';
+          setView('admin');
+        } else {
+          toast('รหัสผ่านไม่ถูกต้อง');
+          state.pinBuffer='';
+          if(state.view==='admin-pin-verify') viewAdminPinVerify();
+        }
+      }
+    }
+  }
+
+  /* ---------- Camera ---------- */
+  async function viewCamera(){
+    app.innerHTML = `
+      ${topNav('ถ่ายภาพยืนยัน','student-select')}
+      <div class="content">
+        <div class="card">
+          <div class="center-text muted" style="margin-bottom:8px;">${escapeHtml(state.selectedStudent.name)} · ${thaiDateLong(today)}</div>
+          <div class="camera-frame" id="cameraFrame">
+            <video id="videoEl" autoplay playsinline muted></video>
+            <div class="camera-hint" id="camHint">กำลังเปิดกล้อง...</div>
+          </div>
+          <div class="shutter-wrap"><button class="shutter" id="shutterBtn" aria-label="ถ่ายภาพ"></button></div>
+          <div id="uploadFallback" style="display:none;">
+            <p class="muted center-text">ไม่พบกล้อง หรือไม่ได้รับอนุญาต — เลือกภาพแทนได้</p>
+            <input type="file" accept="image/*" capture="environment" id="fileInput" />
+          </div>
+        </div>
+      </div>
+      <canvas id="canvasEl" style="display:none;"></canvas>
+    `;
+    const video = document.getElementById('videoEl');
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+      state.stream = stream;
+      video.srcObject = stream;
+      document.getElementById('camHint').textContent = 'จัดใบหน้าให้อยู่ในกรอบแล้วกดถ่าย';
+    }catch(e){
+      document.getElementById('cameraFrame').style.display='none';
+      document.getElementById('uploadFallback').style.display='block';
+    }
+    const shutterBtn = document.getElementById('shutterBtn');
+    if(shutterBtn){
+      shutterBtn.addEventListener('click', capturePhoto);
+    }
+    const fileInput = document.getElementById('fileInput');
+    if(fileInput){
+      fileInput.addEventListener('change', (e)=>{
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev){
+          compressFromImageSrc(ev.target.result).then(dataUrl=>{
+            state.capturedPhoto = dataUrl;
+            finishCheckIn();
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  }
+
+  function stopCamera(){
+    if(state.stream){
+      state.stream.getTracks().forEach(t=>t.stop());
+      state.stream = null;
+    }
+  }
+
+  function capturePhoto(){
+    const video = document.getElementById('videoEl');
+    const canvas = document.getElementById('canvasEl');
+    const w = 320, h = 240;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    // cover-fit crop
+    const vw = video.videoWidth || w, vh = video.videoHeight || h;
+    const scale = Math.max(w/vw, h/vh);
+    const sw = w/scale, sh = h/scale;
+    const sx = (vw-sw)/2, sy = (vh-sh)/2;
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+    state.capturedPhoto = dataUrl;
+    stopCamera();
+    finishCheckIn();
+  }
+
+  function compressFromImageSrc(src){
+    return new Promise((resolve)=>{
+      const img = new Image();
+      img.onload = function(){
+        const canvas = document.createElement('canvas');
+        const w=320,h=240;
+        canvas.width=w; canvas.height=h;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(w/img.width, h/img.height);
+        const sw=w/scale, sh=h/scale;
+        const sx=(img.width-sw)/2, sy=(img.height-sh)/2;
+        ctx.drawImage(img, sx, sy, sw, sh, 0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',0.55));
+      };
+      img.src = src;
+    });
+  }
+
+  async function finishCheckIn(){
+    const s = state.selectedStudent;
+    const now = new Date();
+    const tStr = timeKey(now);
+    const rec = await getDayRecord(todayStr);
+    rec[s.id] = { time: tStr, photo: state.capturedPhoto, late: isLate(tStr) };
+    await saveDayRecord(todayStr, rec);
+    state.attendanceCache = null; // invalidate stats cache
+    setView('success');
+  }
+
+  function viewAlreadyChecked(){
+    getDayRecord(todayStr).then(rec=>{
+      const s = state.selectedStudent;
+      const info = rec[s.id];
+      app.innerHTML = `
+        ${topNav('เช็คชื่อแล้ว','student-select')}
+        <div class="content">
+          <div class="card center-text">
+            <div class="success-icon">✓</div>
+            <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+            <p class="muted">คุณได้ลงชื่อเข้าแถวของวันนี้ไปแล้ว</p>
+            <div class="time-big">${info ? info.time : '-'}</div>
+            ${info && info.late ? '<span class="tag tag-late">มาสาย</span>' : '<span class="tag tag-done">ตรงเวลา</span>'}
+            ${info && info.photo ? `<img src="${info.photo}" style="width:100%;border-radius:12px;margin-top:14px;" />` : ''}
+          </div>
+          <button class="btn btn-ghost" data-action="show-my-stats">📊 ดูสถิติของฉัน</button>
+        </div>
+      `;
+    });
+  }
+
+  function viewSuccess(){
+    const s = state.selectedStudent;
+    getDayRecord(todayStr).then(rec=>{
+      const info = rec[s.id];
+      app.innerHTML = `
+        <div class="content" style="padding-top:22px;">
+          <div class="card center-text">
+            <div class="success-icon">✓</div>
+            <h2 style="margin:6px 0 2px;">ลงชื่อสำเร็จ!</h2>
+            <p class="muted">${escapeHtml(s.name)} · ${thaiDateLong(today)}</p>
+            <div class="time-big">${info ? info.time : ''}</div>
+            ${info && info.late ? '<span class="tag tag-late">มาสาย</span>' : '<span class="tag tag-done">ตรงเวลา</span>'}
+            ${state.capturedPhoto ? `<img src="${state.capturedPhoto}" style="width:100%;border-radius:12px;margin-top:14px;" />` : ''}
+          </div>
+          <div class="stack">
+            <button class="btn btn-primary" data-action="show-my-stats">📊 ดูสถิติของฉัน</button>
+            <button class="btn btn-ghost" data-nav="landing">เสร็จสิ้น</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  /* ---------- Personal stats ---------- */
+  async function viewMyStats(){
+    app.innerHTML = `${topNav('สถิติของฉัน', state.view==='my-stats'? 'landing':'landing')}<div class="content"><div class="empty-state"><span class="loading-dot"></span>กำลังคำนวณสถิติ...</div></div>`;
+    const all = await loadAllAttendance(false);
+    const s = state.selectedStudent;
+    const entries = [];
+    for(const d in all){ if(all[d][s.id]) entries.push({date:d, ...all[d][s.id]}); }
+    entries.sort((a,b)=>a.date<b.date?1:-1);
+    const weekly = entries.filter(e=>inSameWeek(e.date, today)).length;
+    const mKey = monthKey(todayStr);
+    const monthly = entries.filter(e=>monthKey(e.date)===mKey).length;
+    const yKey = yearKey(todayStr);
+    const yearly = entries.filter(e=>yearKey(e.date)===yKey).length;
+    const lateCount = entries.filter(e=>e.late).length;
+    const totalDaysRecorded = Object.keys(all).length;
+
+    app.innerHTML = `
+      ${topNav('สถิติของฉัน','landing')}
+      <div class="content">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="avatar">${initials(s.name)}</div>
+            <div>
+              <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+              <div class="muted">เลขที่ ${escapeHtml(s.number||'-')}</div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="num">${weekly}</div><div class="lbl">สัปดาห์นี้</div></div>
+            <div class="stat-box"><div class="num">${monthly}</div><div class="lbl">เดือนนี้</div></div>
+            <div class="stat-box"><div class="num">${yearly}</div><div class="lbl">ปีนี้</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="muted" style="margin-bottom:6px;">มาสาย ${lateCount} ครั้ง จากทั้งหมด ${entries.length} ครั้ง ที่บันทึกไว้ (${totalDaysRecorded} วันเรียนในระบบ)</div>
+        </div>
+        <div class="card">
+          <span class="eyebrow">ประวัติล่าสุด</span>
+          ${entries.length===0 ? '<div class="empty-state">ยังไม่มีประวัติการเช็คชื่อ</div>' :
+            entries.slice(0,14).map(e=>`
+              <div class="bar-row">
+                <div class="bar-label">${e.date.slice(5)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:100%;background:${e.late?'#F2A65A':'#2E9E6D'};"></div></div>
+                <div class="mono muted" style="font-size:12px;">${e.time}${e.late?' (สาย)':''}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+        <button class="btn btn-ghost" data-nav="landing">กลับหน้าแรก</button>
+      </div>
+    `;
+  }
+
+  /* ---------- Admin ---------- */
+  function viewAdminGate(){
+    getAdminPin().then(pin=>{
+      state.pinBuffer='';
+      if(!pin){ state.pinMode='admin-setup'; setView('admin-pin-setup'); }
+      else { state.pinMode='admin-verify'; setView('admin-pin-verify'); }
+    });
+  }
+
+  function viewAdminPinSetup(){
+    app.innerHTML = `
+      ${topNav('ตั้งรหัสผู้ดูแล','landing')}
+      <div class="content">
+        <div class="card center-text">
+          <p class="muted">ตั้งรหัสผ่าน 4 หลักสำหรับครู/ผู้ดูแลระบบ<br>ใช้สำหรับจัดการรายชื่อและดูรายงาน</p>
+          ${pinDotsHtml(4, state.pinBuffer.length)}
+          ${pinPadHtml()}
+        </div>
+      </div>
+    `;
+  }
+  function viewAdminPinVerify(){
+    app.innerHTML = `
+      ${topNav('เข้าสู่ระบบผู้ดูแล','landing')}
+      <div class="content">
+        <div class="card center-text">
+          <p class="muted">กรอกรหัสผ่านผู้ดูแลระบบ</p>
+          ${pinDotsHtml(4, state.pinBuffer.length)}
+          ${pinPadHtml()}
+        </div>
+      </div>
+    `;
+  }
+
+  async function viewAdmin(){
+    app.innerHTML = `
+      ${topNav('แผงควบคุมผู้ดูแล','landing')}
+      <div class="content">
+        <div class="tabs">
+          <button class="tab ${state.adminTab==='today'?'active':''}" data-admintab="today">รายวัน</button>
+          <button class="tab ${state.adminTab==='roster'?'active':''}" data-admintab="roster">รายชื่อ</button>
+          <button class="tab ${state.adminTab==='stats'?'active':''}" data-admintab="stats">สถิติ</button>
+          <button class="tab ${state.adminTab==='settings'?'active':''}" data-admintab="settings">ตั้งค่า</button>
+        </div>
+        <div id="adminBody"></div>
+      </div>
+    `;
+    renderAdminTab();
+  }
+
+  async function renderAdminTab(){
+    const body = document.getElementById('adminBody');
+    if(!body) return;
+    if(state.adminTab==='today'){ await renderAdminToday(body); }
+    else if(state.adminTab==='roster'){ renderAdminRoster(body); }
+    else if(state.adminTab==='stats'){ renderAdminStats(body); }
+    else if(state.adminTab==='settings'){ renderAdminSettings(body); }
+  }
+
+  async function renderAdminToday(body){
+    body.innerHTML = `<div class="empty-state"><span class="loading-dot"></span>กำลังโหลด...</div>`;
+    const rec = await getDayRecord(state.adminDate);
+    const total = state.roster.length;
+    const doneIds = Object.keys(rec);
+    const present = state.roster.filter(s=>rec[s.id]);
+    const absent = state.roster.filter(s=>!rec[s.id]);
+    const lateCount = present.filter(s=>rec[s.id].late).length;
+
+    body.innerHTML = `
+      <div class="card">
+        <label class="field-label">เลือกวันที่</label>
+        <input type="text" id="adminDateInput" value="${state.adminDate}" placeholder="YYYY-MM-DD" />
+        <div class="divider"></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="num">${doneIds.length}/${total}</div><div class="lbl">มาแล้ว</div></div>
+          <div class="stat-box"><div class="num">${lateCount}</div><div class="lbl">มาสาย</div></div>
+          <div class="stat-box"><div class="num">${absent.length}</div><div class="lbl">ขาด/ยังไม่มา</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">มาแล้ว (${present.length})</span>
+        ${present.length===0?'<div class="empty-state">ยังไม่มีใครเช็คชื่อ</div>':present.map(s=>`
+          <div class="student-item" data-viewphoto="${s.id}" style="cursor:${rec[s.id].photo?'pointer':'default'};">
+            <div class="avatar">${initials(s.name)}</div>
+            <div style="flex:1;">
+              <div class="name">${escapeHtml(s.name)}</div>
+              <div class="meta mono">${rec[s.id].time}</div>
+            </div>
+            ${rec[s.id].late?'<span class="tag tag-late">สาย</span>':'<span class="tag tag-done">ตรงเวลา</span>'}
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <span class="eyebrow">ยังไม่เช็คชื่อ (${absent.length})</span>
+        ${absent.length===0?'<div class="empty-state">ครบทุกคนแล้ว 🎉</div>':absent.map(s=>`
+          <div class="student-item">
+            <div class="avatar" style="background:var(--slate);">${initials(s.name)}</div>
+            <div style="flex:1;">
+              <div class="name">${escapeHtml(s.name)}</div>
+              <div class="meta">เลขที่ ${escapeHtml(s.number||'-')}</div>
+            </div>
+            <span class="tag tag-absent">ขาด</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    const dInput = document.getElementById('adminDateInput');
+    dInput.addEventListener('change', async (e)=>{
+      state.adminDate = e.target.value.trim() || todayStr;
+      await renderAdminToday(body);
+    });
+    body.querySelectorAll('[data-viewphoto]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const id = el.getAttribute('data-viewphoto');
+        const info = rec[id];
+        if(info && info.photo){ showPhotoModal(info.photo, studentById(id)?.name||''); }
+      });
+    });
+  }
+
+  function showPhotoModal(photo, name){
+    const backdrop = document.createElement('div');
+    backdrop.className='modal-backdrop';
+    backdrop.innerHTML = `<div class="modal-box"><div style="font-weight:600;margin-bottom:8px;">${escapeHtml(name)}</div><img src="${photo}"/><button class="btn btn-ghost" style="margin-top:10px;" id="closeModalBtn">ปิด</button></div>`;
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) backdrop.remove(); });
+    document.getElementById('closeModalBtn').addEventListener('click', ()=>backdrop.remove());
+  }
+
+  function renderAdminRoster(body){
+    body.innerHTML = `
+      <div class="card">
+        <span class="eyebrow">เพิ่มนักเรียนทีละคน</span>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="newNumber" placeholder="เลขที่" style="max-width:80px;flex:0 0 80px;" />
+          <input type="text" id="newRoom" placeholder="ห้อง เช่น 3/1" style="max-width:110px;flex:0 0 110px;" />
+        </div>
+        <input type="text" id="newName" placeholder="ชื่อ-นามสกุล" style="margin-bottom:8px;" />
+        <button class="btn btn-accent" id="addStudentBtn">+ เพิ่มนักเรียน</button>
+      </div>
+      <div class="card">
+        <span class="eyebrow">นำเข้ารายชื่อหลายคนพร้อมกัน</span>
+        <p class="muted">พิมพ์ 1 บรรทัดต่อ 1 คน รูปแบบ: เลขที่,ชื่อ-นามสกุล,ห้อง</p>
+        <textarea id="bulkText" rows="4" placeholder="1,สมชาย ใจดี,3/1
+2,สมหญิง รักเรียน,3/1"></textarea>
+        <button class="btn btn-ghost" style="margin-top:8px;" id="bulkAddBtn">นำเข้ารายชื่อ</button>
+      </div>
+      <div class="card">
+        <span class="eyebrow">รายชื่อทั้งหมด (${state.roster.length} คน)</span>
+        <div id="rosterListArea">${renderRosterListItems()}</div>
+      </div>
+    `;
+    document.getElementById('addStudentBtn').addEventListener('click', async ()=>{
+      const name = document.getElementById('newName').value.trim();
+      const number = document.getElementById('newNumber').value.trim();
+      const room = document.getElementById('newRoom').value.trim();
+      if(!name){ toast('กรุณากรอกชื่อนักเรียน'); return; }
+      const id = 's_'+Date.now()+'_'+Math.floor(Math.random()*1000);
+      state.roster.push({id, name, number, room});
+      await saveRoster();
+      document.getElementById('newName').value='';
+      document.getElementById('newNumber').value='';
+      document.getElementById('newRoom').value='';
+      document.getElementById('rosterListArea').innerHTML = renderRosterListItems();
+      bindRosterRemoveButtons();
+      toast('เพิ่มนักเรียนแล้ว');
+    });
+    document.getElementById('bulkAddBtn').addEventListener('click', async ()=>{
+      const text = document.getElementById('bulkText').value;
+      const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+      let added = 0;
+      for(const line of lines){
+        const parts = line.split(',').map(p=>p.trim());
+        const number = parts[0]||'';
+        const name = parts[1]||parts[0]||'';
+        const room = parts[2]||'';
+        if(!name) continue;
+        const id = 's_'+Date.now()+'_'+Math.floor(Math.random()*10000)+added;
+        state.roster.push({id, name, number, room});
+        added++;
+      }
+      if(added>0){
+        await saveRoster();
+        document.getElementById('bulkText').value='';
+        document.getElementById('rosterListArea').innerHTML = renderRosterListItems();
+        bindRosterRemoveButtons();
+        toast('นำเข้า '+added+' รายชื่อสำเร็จ');
+      }
+    });
+    bindRosterRemoveButtons();
+  }
+
+  function renderRosterListItems(){
+    if(state.roster.length===0) return '<div class="empty-state">ยังไม่มีรายชื่อ</div>';
+    return state.roster.map(s=>`
+      <div class="student-item">
+        <div class="avatar">${initials(s.name)}</div>
+        <div style="flex:1;">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">เลขที่ ${escapeHtml(s.number||'-')} ${s.room?'· ห้อง '+escapeHtml(s.room):''}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" data-removeid="${s.id}">ลบ</button>
+      </div>
+    `).join('');
+  }
+  function bindRosterRemoveButtons(){
+    document.querySelectorAll('[data-removeid]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const id = btn.getAttribute('data-removeid');
+        if(!confirm('ลบนักเรียนคนนี้ออกจากรายชื่อ?')) return;
+        state.roster = state.roster.filter(s=>s.id!==id);
+        await saveRoster();
+        document.getElementById('rosterListArea').innerHTML = renderRosterListItems();
+        bindRosterRemoveButtons();
+        toast('ลบรายชื่อแล้ว');
+      });
+    });
+  }
+
+  async function renderAdminStats(body){
+    body.innerHTML = `
+      <div class="card">
+        <label class="field-label">เลือกนักเรียน</label>
+        <select id="statsStudentSelect">
+          <option value="">-- เลือกนักเรียน --</option>
+          ${state.roster.map(s=>`<option value="${s.id}" ${state.statsStudentId===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div id="statsResultArea"></div>
+      <button class="btn btn-ghost" id="refreshStatsBtn">🔄 รีเฟรชข้อมูลทั้งหมด</button>
+    `;
+    document.getElementById('statsStudentSelect').addEventListener('change', async (e)=>{
+      state.statsStudentId = e.target.value || null;
+      await renderStatsResult();
+    });
+    document.getElementById('refreshStatsBtn').addEventListener('click', async ()=>{
+      toast('กำลังรีเฟรชข้อมูล...');
+      await loadAllAttendance(true);
+      await renderStatsResult();
+      toast('อัปเดตข้อมูลล่าสุดแล้ว');
+    });
+    if(state.statsStudentId) await renderStatsResult();
+  }
+
+  async function renderStatsResult(){
+    const area = document.getElementById('statsResultArea');
+    if(!area) return;
+    if(!state.statsStudentId){ area.innerHTML=''; return; }
+    area.innerHTML = `<div class="empty-state"><span class="loading-dot"></span>กำลังคำนวณ...</div>`;
+    const all = await loadAllAttendance(false);
+    const s = studentById(state.statsStudentId);
+    const entries = [];
+    for(const d in all){ if(all[d][s.id]) entries.push({date:d, ...all[d][s.id]}); }
+    entries.sort((a,b)=>a.date<b.date?1:-1);
+    const weekly = entries.filter(e=>inSameWeek(e.date, today)).length;
+    const mKey = monthKey(todayStr);
+    const monthly = entries.filter(e=>monthKey(e.date)===mKey).length;
+    const yKey = yearKey(todayStr);
+    const yearly = entries.filter(e=>yearKey(e.date)===yKey).length;
+    const lateCount = entries.filter(e=>e.late).length;
+    const totalDaysRecorded = Object.keys(all).length;
+    const pct = totalDaysRecorded>0 ? Math.round(entries.length/totalDaysRecorded*100) : 0;
+
+    area.innerHTML = `
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px;">${escapeHtml(s.name)}</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="num">${weekly}</div><div class="lbl">สัปดาห์นี้</div></div>
+          <div class="stat-box"><div class="num">${monthly}</div><div class="lbl">เดือนนี้</div></div>
+          <div class="stat-box"><div class="num">${yearly}</div><div class="lbl">ปีนี้</div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="bar-row">
+          <div class="bar-label">มาเรียน</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          <div class="mono muted" style="font-size:12px;">${pct}%</div>
+        </div>
+        <div class="muted" style="margin-top:6px;">มาสาย ${lateCount} ครั้ง จาก ${entries.length} ครั้งที่มา (จากทั้งหมด ${totalDaysRecorded} วันเรียนในระบบ)</div>
+      </div>
+      <div class="card">
+        <span class="eyebrow">ประวัติ</span>
+        ${entries.length===0?'<div class="empty-state">ไม่มีประวัติ</div>':entries.slice(0,20).map(e=>`
+          <div class="bar-row">
+            <div class="bar-label">${e.date}</div>
+            <div class="mono muted" style="font-size:12px;flex:1;">${e.time}</div>
+            ${e.late?'<span class="tag tag-late">สาย</span>':'<span class="tag tag-done">ตรงเวลา</span>'}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderAdminSettings(body){
+    body.innerHTML = `
+      <div class="card">
+        <span class="eyebrow">ตั้งค่าทั่วไป</span>
+        <label class="field-label">ชื่อโรงเรียน</label>
+        <input type="text" id="schoolNameInput" value="${escapeHtml(state.settings.schoolName)}" style="margin-bottom:12px;" />
+        <label class="field-label">เวลาตัดสาย (เข้าแถวหลังเวลานี้ถือว่ามาสาย)</label>
+        <input type="time" id="cutoffInput" value="${state.settings.cutoffTime}" style="margin-bottom:12px;" />
+        <button class="btn btn-primary" id="saveSettingsBtn">บันทึกการตั้งค่า</button>
+      </div>
+      <div class="card">
+        <span class="eyebrow">ข้อมูลระบบ</span>
+        <p class="muted">ข้อมูลรายชื่อ ภาพถ่าย และรหัสผ่านทั้งหมดถูกเก็บแบบใช้ร่วมกัน (shared) ในระบบนี้ ทุกคนที่เปิดหน้านี้จะเห็นข้อมูลเดียวกัน โปรดใช้เฉพาะภายในห้องเรียน/โรงเรียนของท่าน</p>
+      </div>
+    `;
+    document.getElementById('saveSettingsBtn').addEventListener('click', async ()=>{
+      state.settings.schoolName = document.getElementById('schoolNameInput').value.trim() || 'โรงเรียนของฉัน';
+      state.settings.cutoffTime = document.getElementById('cutoffInput').value || '07:30';
+      await saveSettings();
+      toast('บันทึกการตั้งค่าแล้ว');
+    });
+  }
+
+  /* ===================== Central render dispatcher ===================== */
+  function render(){
+    switch(state.view){
+      case 'landing': viewLanding(); break;
+      case 'student-select': viewStudentSelect(); break;
+      case 'pin-setup': viewPinSetup(); break;
+      case 'pin-verify': viewPinVerify(); break;
+      case 'camera': viewCamera(); break;
+      case 'success': viewSuccess(); break;
+      case 'already-checked': viewAlreadyChecked(); break;
+      case 'my-stats': viewMyStats(); break;
+      case 'admin-gate': viewAdminGate(); break;
+      case 'admin-pin-setup': viewAdminPinSetup(); break;
+      case 'admin-pin-verify': viewAdminPinVerify(); break;
+      case 'admin': viewAdmin(); break;
+      default: viewLanding();
+    }
+  }
+
+  /* ===================== Event delegation ===================== */
+  document.addEventListener('click', function(e){
+    const navBtn = e.target.closest('[data-nav]');
+    if(navBtn){
+      const target = navBtn.getAttribute('data-nav');
+      if(state.view==='camera') stopCamera();
+      setView(target);
+      return;
+    }
+    const pickEl = e.target.closest('[data-pick]');
+    if(pickEl){
+      pickStudent(pickEl.getAttribute('data-pick'));
+      return;
+    }
+    const pinKey = e.target.closest('[data-pinkey]');
+    if(pinKey){
+      handlePinKey(pinKey.getAttribute('data-pinkey'));
+      return;
+    }
+    const adminTabBtn = e.target.closest('[data-admintab]');
+    if(adminTabBtn){
+      state.adminTab = adminTabBtn.getAttribute('data-admintab');
+      viewAdmin();
+      return;
+    }
+    const actionEl = e.target.closest('[data-action]');
+    if(actionEl){
+      const act = actionEl.getAttribute('data-action');
+      if(act==='show-my-stats'){ setView('my-stats'); }
+      else if(act==='forgot-pin'){ toast('กรุณาแจ้งครูผู้ดูแลเพื่อรีเซ็ตรหัสผ่าน'); }
+      return;
+    }
+  });
+
+  /* ===================== Init ===================== */
+  async function init(){
+    await loadRoster();
+    await loadSettings();
+    render();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
